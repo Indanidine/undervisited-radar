@@ -42,7 +42,7 @@ const FORECAST_DAYS = 30;
 const GROWTH_CAP = 0.15;
 const GROWTH_FLOOR = -0.02;
 const DAMP = 0.95;
-const QUALITY_POWER = 0.3;
+const QUALITY_POWER = 0.45;
 const MAX_PICKS = 10;
 
 function median(values: number[]): number {
@@ -125,7 +125,10 @@ function predictTotal(game: Game): number {
       const quality =
         Math.pow(Math.max(0.01, favShare) / 0.06, QUALITY_POWER / 2) *
         Math.pow(session / 15, QUALITY_POWER / 2);
-      effectiveRate *= Math.max(0.8, Math.min(1.3, quality));
+      // A grower with terrible staying power (favorites share near 0.01,
+      // sessions near 3 minutes) was only ever cut 20%, so it still ranked
+      // above real breakouts; let the penalty reach 40%.
+      effectiveRate *= Math.max(0.6, Math.min(1.3, quality));
     }
   }
 
